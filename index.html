@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jama dan parade dino</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#2d3047;--paper:#fffdf7;--sky:#aee2ff;--grass:#8fcf6b;--pink:#ff7a9c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:Fredoka,system-ui,sans-serif;color:var(--ink);background:var(--sky);display:flex;justify-content:center}
+main{width:100%;max-width:440px;height:100%;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+#scene{flex:1;position:relative;overflow:hidden;background:linear-gradient(var(--sky) 65%,var(--grass) 65%)}
+#props,#jama,#guest{position:absolute;left:0;right:0;bottom:30%;text-align:center}
+#props{bottom:42%;font-size:3rem;letter-spacing:.2em}
+#jama,#guest{font-size:4.5rem;bottom:14%;width:50%;right:auto;transition:transform .5s}
+#guest{left:50%}
+.walk{animation:walk .45s 3}
+@keyframes walk{50%{transform:translateY(-14px)}}
+.parade{animation:parade 4s linear infinite;white-space:nowrap}
+@keyframes parade{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.name{font-size:1rem;display:block}
+#box{background:var(--paper);border-top:4px solid var(--ink);padding:18px;min-height:42%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#text{font-size:1.1rem;line-height:1.5;white-space:pre-line}
+button{font:600 1.05rem Fredoka,system-ui,sans-serif;color:var(--ink);background:#ffe066;border:3px solid var(--ink);border-radius:14px;padding:12px;cursor:pointer}
+button.love{background:var(--pink)}
+@media(prefers-reduced-motion:reduce){.walk,.parade{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <div id="scene">
+    <div id="props"></div>
+    <div id="jama"></div>
+    <div id="guest"></div>
+  </div>
+  <div id="box" aria-live="polite">
+    <p id="text"></p>
+    <div id="choices" style="display:grid;gap:10px"></div>
+  </div>
+</main>
+<script>
+// Ganti cerita dan isi surat di sini
+const S = {
+ start:{p:"🏠",t:"Hari ini Jama libur. Di depan rumah, dia menemukan selembar pamflet.",c:[["Baca pamfletnya","flyer"]]},
+ flyer:{p:"📜",t:"“PARADE KERETA DINOSAURUS!\nHari ini di Taman Kota.”\n\nJama jadi kepo.",c:[["Berangkat!","garden"]]},
+ garden:{p:"🌷🌻🌸",t:"Di jalan, Jama melewati taman bunga yang lagi mekar. Cantik banget.",c:[["Lanjut jalan","cilok"]]},
+ cilok:{p:"🍢🛒",g:["🧔","Abang cilok"],t:"“Neng, ini cilok buat kamu. Gratis!”",c:[["Makasih, Bang!","ice"]]},
+ ice:{p:"🍦🛺",g:["👩‍🍳","Penjual es"],t:"Wah, ada rasa mintchoco!",c:[["Beli es mintchoco","buy"]]},
+ buy:{p:"🍨",t:"Jama dapat es mintchoco. Segar! Sekarang waktunya ke parade.",c:[["Ke Taman Kota","parade"]]},
+ parade:{p:"🦕🦖🚃🦕🦖",move:true,t:"Parade dimulai! Dinosaurusnya lucu-lucu banget.",c:[["Tonton sampai habis","last"]]},
+ last:{p:"",g:["🦕","Dino terakhir"],t:"Dino terakhir berhenti di depan Jama dan menyodorkan sepucuk surat.",c:[["Buka suratnya 💌","letter"]]},
+ letter:{p:"💌",t:"“Jama, maaf untuk hal-hal yang dulu bikin kita jauh. Aku masih sayang kamu, dan aku mau coba lagi, pelan-pelan dan lebih baik.\n\nCoba lihat ke depan.”",c:[["Lihat ke depan","sasta"]]},
+ sasta:{p:"💐",g:["🧑","Sasta"],t:"Sasta muncul membawa bunga, lalu menyodorkannya.\n\n“Jama, mau balikan sama aku?”",c:[["Mau 💖","yes","love"],["Aku pikir-pikir dulu","wait"]]},
+ yes:{p:"💖🎉💖",g:["🥰","Sasta"],t:"“Makasih, Jama. Yuk, nonton parade berikutnya bareng.”\n\nTamat 💐",c:[["Main lagi","start"]]},
+ wait:{p:"💐",g:["🙂","Sasta"],t:"“Nggak apa-apa. Ambil waktumu, ya. Bunganya tetap buat kamu.”\n\nTamat",c:[["Main lagi","start"]]}
+};
+const $ = id => document.getElementById(id);
+function show(k){
+  const s = S[k];
+  $("props").textContent = s.p;
+  $("props").className = s.move ? "parade" : "";
+  $("jama").innerHTML = '👧<span class="name">Jama</span>';
+  $("guest").innerHTML = s.g ? s.g[0]+'<span class="name">'+s.g[1]+'</span>' : "";
+  $("jama").className = ""; void $("jama").offsetWidth; $("jama").className = "walk";
+  $("text").textContent = s.t;
+  $("choices").replaceChildren(...s.c.map(([label,next,cls]) => {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.className = cls || "";
+    b.onclick = () => show(next);
+    return b;
+  }));
+}
+show("start");
+</script>
+</body>
+</html>
